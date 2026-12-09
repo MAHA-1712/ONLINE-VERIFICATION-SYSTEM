@@ -1,0 +1,181 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Owner Registration</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-color: #f2f6fa;
+        }
+
+        header {
+            background-color: #10243a;
+            color: white;
+            padding: 20px 8%;
+        }
+
+        header h2 {
+            color: #19a7a0;
+        }
+
+        .container {
+            display: flex;
+            justify-content: center;
+            padding: 30px;
+        }
+
+        .register-box {
+            background-color: white;
+            width: 380px;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px #ccc;
+        }
+
+        h2 {
+            text-align: center;
+            color: #10243a;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            margin-bottom: 7px;
+        }
+
+        input {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 22px;
+            background-color: #19a7a0;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .back {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .back a {
+            display: inline-block;
+            background-color: #19a7a0;
+            color: white;
+            padding: 10px 18px;
+            border-radius: 5px;
+            text-decoration: none;
+        }
+
+        footer {
+            background-color: #10243a;
+            color: white;
+            text-align: center;
+            padding: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>WEIGHSAFE</h2>
+</header>
+
+<div class="container">
+
+    <div class="register-box">
+
+        <h2>Owner Registration</h2>
+
+        <form id="registerForm">
+
+            <label>Full Name</label>
+            <input type="text" id="name" required>
+
+            <label>Email Address</label>
+            <input type="email" id="email" required>
+
+            <label>Mobile Number</label>
+            <input type="tel" id="mobile"
+                   pattern="[6-9][0-9]{9}"
+                   maxlength="10" required>
+
+            <label>Password</label>
+            <input type="password" id="password" required>
+
+            <label>Confirm Password</label>
+            <input type="password" id="confirmPassword" required>
+
+            <button type="submit">REGISTER</button>
+
+        </form>
+
+        <p id="message"></p>
+
+        <div class="back">
+            <a href="owner-login.html">Back to Login</a>
+        </div>
+
+    </div>
+
+</div>
+
+<footer>
+    © 2026 WeighSafe | All Rights Reserved
+</footer>
+
+<script>
+    document.getElementById("registerForm").addEventListener("submit", function(event) {
+        event.preventDefault();
+
+        let password = document.getElementById("password").value;
+        let confirmPassword = document.getElementById("confirmPassword").value;
+
+        if (password !== confirmPassword) {
+            document.getElementById("message").innerText =
+                "Passwords do not match!";
+            return;
+        }
+
+        let owners = JSON.parse(localStorage.getItem("owners")) || [];
+
+        let email = document.getElementById("email").value;
+
+        if (owners.some(owner => owner.email === email)) {
+            document.getElementById("message").innerText =
+                "Email already registered!";
+            return;
+        }
+
+        let owner = {
+            name: document.getElementById("name").value,
+            email: email,
+            mobile: document.getElementById("mobile").value,
+            password: password
+        };
+
+        owners.push(owner);
+        localStorage.setItem("owners", JSON.stringify(owners));
+
+        alert("Registration Successful!");
+
+        window.location.href = "owner-login.html";
+    });
+</script>
+
+</body>
+</html>

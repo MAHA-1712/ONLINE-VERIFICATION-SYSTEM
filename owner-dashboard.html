@@ -1,0 +1,561 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Owner Dashboard</title>
+
+    <style>
+
+        body {
+            margin: 0;
+            font-family: Arial;
+            background: #f2f5f8;
+        }
+
+        header {
+            background: #10243a;
+            color: white;
+            padding: 18px 30px;
+        }
+
+        header h2 {
+            color: #19a7a0;
+        }
+
+        .sidebar {
+            width: 220px;
+            min-height: 100vh;
+            background: #10243a;
+            position: fixed;
+            padding-top: 20px;
+        }
+
+        .sidebar a {
+            display: block;
+            color: white;
+            padding: 15px 20px;
+            text-decoration: none;
+        }
+
+        .sidebar a:hover {
+            background: #19a7a0;
+        }
+
+        .main {
+            margin-left: 240px;
+            padding: 25px;
+        }
+
+        .card {
+            background: white;
+            padding: 22px;
+            margin: 15px 0;
+            border-radius: 7px;
+            box-shadow: 0 2px 6px #ccc;
+        }
+
+        .card h3 {
+            color: #10243a;
+        }
+
+        button {
+            background: #19a7a0;
+            color: white;
+            padding: 10px 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #138780;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #10243a;
+            color: white;
+        }
+
+        .slot-item {
+            background: #f2f6fa;
+            padding: 15px;
+            margin: 12px 0;
+            border-left: 5px solid #19a7a0;
+            border-radius: 5px;
+        }
+
+        @media(max-width: 700px) {
+
+            .sidebar {
+                width: 100%;
+                min-height: auto;
+                position: relative;
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 15px;
+            }
+
+            table {
+                min-width: 550px;
+            }
+
+            .card {
+                overflow-x: auto;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>WEIGHSAFE - Owner Portal</h2>
+</header>
+
+
+<div class="sidebar">
+
+    <a href="owner-dashboard.html">Dashboard</a>
+
+    <a href="application.html">Apply for Verification</a>
+
+    <a href="#applications">My Applications</a>
+
+    <a href="#reminder">Expiry Reminder</a>
+
+    <a href="#slots">Available Slots</a>
+
+    <a href="#" onclick="
+        localStorage.removeItem('currentOwner');
+        location.href='index.html';
+        return false;
+    ">Logout</a>
+
+</div>
+
+
+<div class="main">
+
+    <h2>Owner Dashboard</h2>
+
+    <p>Manage your weighing instrument verification applications.</p>
+
+
+    <!-- APPLY FOR VERIFICATION -->
+
+    <div class="card">
+
+        <h3>Apply for Verification</h3>
+
+        <p>Submit a new weighing instrument verification request.</p>
+
+        <button onclick="location.href='application.html'">
+            Apply Now
+        </button>
+
+    </div>
+
+
+    <!-- MY APPLICATIONS -->
+
+    <div class="card" id="applications">
+
+        <h3>My Applications</h3>
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Application ID</th>
+                    <th>Instrument</th>
+                    <th>Verification Date</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody id="applicationData"></tbody>
+
+        </table>
+
+        <p id="emptyMessage">
+            No applications submitted yet.
+        </p>
+
+    </div>
+
+
+    <!-- EXPIRY REMINDER -->
+
+    <div class="card" id="reminder">
+
+        <h3>Verification Expiry Reminder</h3>
+
+        <div id="expiryReminder">
+            Checking expiry dates...
+        </div>
+
+    </div>
+
+
+    <!-- AVAILABLE SLOTS -->
+
+    <div class="card" id="slots">
+
+        <h3>Available Verification Slots</h3>
+
+        <div id="ownerSlotList"></div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+// ==================================
+// CHECK OWNER LOGIN
+// ==================================
+
+let currentOwner = localStorage.getItem("currentOwner");
+
+if (!currentOwner) {
+
+    window.location.href = "owner-login.html";
+
+}
+
+
+// ==================================
+// GET APPLICATIONS
+// ==================================
+
+function getApplications() {
+
+    try {
+
+        let data =
+            JSON.parse(localStorage.getItem("requests")) || [];
+
+        return Array.isArray(data) ? data : [];
+
+    } catch (error) {
+
+        return [];
+
+    }
+
+}
+
+
+// ==================================
+// DISPLAY MY APPLICATIONS
+// ==================================
+
+function displayApplications() {
+
+    let allApplications = getApplications();
+
+    let applications = allApplications.filter(function(app) {
+
+        return app.ownerEmail &&
+            app.ownerEmail.trim().toLowerCase() ===
+            currentOwner.trim().toLowerCase();
+
+    });
+
+    let tableBody =
+        document.getElementById("applicationData");
+
+    let emptyMessage =
+        document.getElementById("emptyMessage");
+
+    tableBody.innerHTML = "";
+
+    if (applications.length === 0) {
+
+        emptyMessage.style.display = "block";
+
+        return;
+
+    }
+
+    emptyMessage.style.display = "none";
+
+
+    applications.forEach(function(app) {
+
+        let row = document.createElement("tr");
+
+        let values = [
+            app.id,
+            app.instrument,
+            app.date,
+            app.status
+        ];
+
+        values.forEach(function(value) {
+
+            let cell = document.createElement("td");
+
+            cell.textContent = value || "";
+
+            row.appendChild(cell);
+
+        });
+
+        tableBody.appendChild(row);
+
+    });
+
+}
+
+
+// ==================================
+// EXPIRY REMINDER
+// ==================================
+
+function showExpiryReminders() {
+
+    let applications = getApplications().filter(function(app) {
+
+        return app.ownerEmail &&
+            app.ownerEmail.trim().toLowerCase() ===
+            currentOwner.trim().toLowerCase();
+
+    });
+
+    let reminderBox =
+        document.getElementById("expiryReminder");
+
+    reminderBox.innerHTML = "";
+
+    let found = false;
+
+    let passedApplications = 0;
+
+    let dateMissing = false;
+
+    let today = new Date();
+
+    today.setHours(0, 0, 0, 0);
+
+
+    applications.forEach(function(app) {
+
+        if (String(app.status).trim().toLowerCase() !== "pass") {
+            return;
+        }
+
+        passedApplications++;
+
+        if (!app.expiryDate) {
+
+            dateMissing = true;
+
+            return;
+
+        }
+
+        let expiry =
+            new Date(app.expiryDate + "T00:00:00");
+
+        if (isNaN(expiry.getTime())) {
+            return;
+        }
+
+        let days = Math.ceil(
+            (expiry - today) / (1000 * 60 * 60 * 24)
+        );
+
+        let message = "";
+
+        if (days < 0) {
+
+            message = "Certificate Expired!";
+
+        }
+        else if (days === 0) {
+
+            message = "Certificate expires today!";
+
+        }
+        else if (days <= 7) {
+
+            message = "Certificate expires within 1 week!";
+
+        }
+        else if (days <= 30) {
+
+            message = "Certificate expires within 1 month.";
+
+        }
+
+        if (message !== "") {
+
+            let p = document.createElement("p");
+
+            p.textContent = app.id + " - " + message;
+
+            reminderBox.appendChild(p);
+
+            found = true;
+
+        }
+
+    });
+
+
+    if (!found) {
+
+        if (passedApplications === 0) {
+
+            reminderBox.textContent =
+                "No approved applications currently.";
+
+        }
+        else if (dateMissing) {
+
+            reminderBox.textContent =
+                "Expiry date not available. Please contact the Officer.";
+
+        }
+        else {
+
+            reminderBox.textContent =
+                "No expiry reminders currently.";
+
+        }
+
+    }
+
+}
+
+
+// ==================================
+// GET VERIFICATION SLOTS
+// ==================================
+
+function getSlots() {
+
+    try {
+
+        let slots =
+            JSON.parse(localStorage.getItem("verificationSlots")) || [];
+
+        return Array.isArray(slots) ? slots : [];
+
+    } catch (error) {
+
+        return [];
+
+    }
+
+}
+
+
+// ==================================
+// DISPLAY OWNER SLOTS
+// ==================================
+
+function displayOwnerSlots() {
+
+    let slots = getSlots();
+
+    let box =
+        document.getElementById("ownerSlotList");
+
+    box.innerHTML = "";
+
+
+    slots.forEach(function(slot) {
+
+        if (slot.status !== "Available" &&
+            slot.requestedBy !== currentOwner) {
+
+            return;
+
+        }
+
+        let div = document.createElement("div");
+
+        div.className = "slot-item";
+
+        let p = document.createElement("p");
+
+        p.textContent =
+            slot.date + " | " + slot.time +
+            " | Status: " + slot.status;
+
+        div.appendChild(p);
+
+
+        if (slot.status === "Available") {
+
+            let button = document.createElement("button");
+
+            button.textContent = "Request Slot";
+
+            button.onclick = function() {
+
+                slot.status = "Requested";
+
+                slot.requestedBy = currentOwner;
+
+                localStorage.setItem(
+                    "verificationSlots",
+                    JSON.stringify(slots)
+                );
+
+                alert("Slot Request Sent!");
+
+                displayOwnerSlots();
+
+            };
+
+            div.appendChild(button);
+
+        }
+
+        box.appendChild(div);
+
+    });
+
+
+    if (box.innerHTML === "") {
+
+        box.textContent = "No available slots currently.";
+
+    }
+
+}
+
+
+// ==================================
+// RUN ALL FUNCTIONS
+// ==================================
+
+displayApplications();
+
+showExpiryReminders();
+
+displayOwnerSlots();
+
+</script>
+
+</body>
+</html>

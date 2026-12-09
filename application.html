@@ -1,0 +1,318 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Owner Application - WEIGHSAFE</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f2f5f8;
+        }
+
+        header {
+            background: #10243a;
+            color: white;
+            padding: 20px 35px;
+        }
+
+        header h2 {
+            color: #19a7a0;
+            margin: 0;
+        }
+
+        .container {
+            max-width: 750px;
+            margin: 35px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 3px 12px #ccc;
+        }
+
+        h2 {
+            color: #10243a;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-top: 17px;
+            font-weight: bold;
+            color: #10243a;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            margin-top: 8px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 15px;
+        }
+
+        textarea {
+            height: 85px;
+            resize: vertical;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 25px;
+            background: #19a7a0;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #13877f;
+        }
+
+        button:disabled {
+            background: #999;
+            cursor: not-allowed;
+        }
+
+        #message {
+            margin-top: 20px;
+            text-align: center;
+            font-weight: bold;
+            line-height: 1.8;
+        }
+
+        .back {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .back a {
+            color: #19a7a0;
+            text-decoration: none;
+        }
+
+        @media(max-width: 600px) {
+            .container {
+                margin: 15px;
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>WEIGHSAFE - Owner Portal</h2>
+</header>
+
+<div class="container">
+
+    <h2>Weighing Instrument Verification</h2>
+
+    <p class="subtitle">
+        Submit your details to request online verification.
+    </p>
+
+    <form id="applicationForm">
+
+        <label>Owner Name</label>
+        <input type="text" id="ownerName"
+               placeholder="Enter owner name" required>
+
+        <label>Mobile Number</label>
+        <input type="tel" id="mobile"
+               placeholder="Enter 10-digit mobile number"
+               pattern="[0-9]{10}" maxlength="10"
+               inputmode="numeric" required>
+
+        <label>Instrument Type</label>
+        <select id="instrument" required>
+            <option value="">Select Instrument</option>
+            <option value="Digital Weighing Machine">Digital Weighing Machine</option>
+            <option value="Electronic Weighing Machine">Electronic Weighing Machine</option>
+            <option value="Platform Scale">Platform Scale</option>
+            <option value="Retail Weighing Scale">Retail Weighing Scale</option>
+            <option value="Other">Other</option>
+        </select>
+
+        <label>Serial Number</label>
+        <input type="text" id="serialNumber"
+               placeholder="Enter serial number" required>
+
+        <label>Owner Address</label>
+        <textarea id="address"
+                  placeholder="Enter complete address"
+                  required></textarea>
+
+        <label>Preferred Verification Date</label>
+        <input type="date" id="date" required>
+
+        <button type="submit" id="submitButton">
+            Submit Application
+        </button>
+
+    </form>
+
+    <p id="message"></p>
+
+    <div class="back">
+        <a href="owner-dashboard.html">Back to Dashboard</a>
+    </div>
+
+</div>
+
+<script>
+
+// CHECK OWNER LOGIN
+
+let currentOwner = localStorage.getItem("currentOwner");
+
+if (!currentOwner) {
+    window.location.href = "owner-login.html";
+}
+
+currentOwner = currentOwner.trim().toLowerCase();
+
+
+// SET MINIMUM DATE
+
+let today = new Date();
+
+let todayString =
+    today.getFullYear() + "-" +
+    String(today.getMonth() + 1).padStart(2, "0") + "-" +
+    String(today.getDate()).padStart(2, "0");
+
+document.getElementById("date").min = todayString;
+
+
+// SUBMIT APPLICATION
+
+document.getElementById("applicationForm")
+.addEventListener("submit", function(event) {
+
+    event.preventDefault();
+
+    let button = document.getElementById("submitButton");
+    let message = document.getElementById("message");
+
+    if (button.disabled) {
+        return;
+    }
+
+    let ownerName = document.getElementById("ownerName").value.trim();
+    let mobile = document.getElementById("mobile").value.trim();
+    let instrument = document.getElementById("instrument").value;
+    let serialNumber = document.getElementById("serialNumber").value.trim();
+    let address = document.getElementById("address").value.trim();
+    let date = document.getElementById("date").value;
+
+    if (!/^[0-9]{10}$/.test(mobile)) {
+        alert("Enter a valid 10-digit mobile number!");
+        return;
+    }
+
+    if (!ownerName || !serialNumber || !address || !date) {
+        alert("Please fill all details!");
+        return;
+    }
+
+    if (date < todayString) {
+        alert("Select today or a future date!");
+        return;
+    }
+
+    button.disabled = true;
+
+    // GET EXISTING APPLICATIONS
+
+    let applications = [];
+
+    try {
+        applications =
+            JSON.parse(localStorage.getItem("requests")) || [];
+
+        if (!Array.isArray(applications)) {
+            applications = [];
+        }
+
+    } catch (error) {
+        alert("Unable to read application data!");
+        button.disabled = false;
+        return;
+    }
+
+    // CREATE NEW APPLICATION
+
+    let application = {
+
+        id: "WS" + Date.now(),
+
+        ownerEmail: currentOwner,
+
+        ownerName: ownerName,
+
+        mobile: mobile,
+
+        instrument: instrument,
+
+        serialNumber: serialNumber,
+
+        address: address,
+
+        date: date,
+
+        status: "Pending",
+
+        expiryDate: ""
+
+    };
+
+    // SAVE APPLICATION
+
+    try {
+
+        applications.push(application);
+
+        localStorage.setItem(
+            "requests",
+            JSON.stringify(applications)
+        );
+
+        message.style.color = "#23864b";
+
+        message.textContent =
+            "Application Submitted Successfully! Application Number: " +
+            application.id;
+
+        document.getElementById("applicationForm").reset();
+
+    } catch (error) {
+
+        message.style.color = "red";
+        message.textContent = "Application could not be saved!";
+
+    }
+
+    button.disabled = false;
+
+});
+
+</script>
+
+</body>
+</html>

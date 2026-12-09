@@ -1,0 +1,122 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Application Details</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial;
+            background: #f2f5f8;
+        }
+
+        header {
+            background: #10243a;
+            color: white;
+            padding: 18px 30px;
+        }
+
+        header h2 {
+            color: #19a7a0;
+        }
+
+        .container {
+            background: white;
+            width: 650px;
+            max-width: 85%;
+            margin: 30px auto;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px #ccc;
+        }
+
+        h2 {
+            color: #10243a;
+        }
+
+        .detail {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .detail strong {
+            display: inline-block;
+            width: 190px;
+            color: #10243a;
+        }
+
+        button {
+            background: #19a7a0;
+            color: white;
+            padding: 11px 18px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>WEIGHSAFE - Officer Portal</h2>
+</header>
+
+<div class="container">
+
+    <h2>Application Details</h2>
+
+    <div id="details"></div>
+
+    <button onclick="history.back()">Back to Dashboard</button>
+
+</div>
+
+<script>
+    let applications =
+        JSON.parse(localStorage.getItem("requests")) || [];
+
+    let selectedId = localStorage.getItem("selectedApplication");
+
+    let app = applications.find(function(item) {
+        return item.id === selectedId;
+    });
+
+    let details = document.getElementById("details");
+
+    if (app) {
+        let fields = [
+            ["Application ID", app.id],
+            ["Owner Name", app.ownerName],
+            ["Mobile Number", app.mobile],
+            ["Instrument Type", app.instrument],
+            ["Serial Number", app.serialNumber],
+            ["Address", app.address],
+            ["Preferred Date", app.date],
+            ["Verification Status", app.status]
+        ];
+
+        fields.forEach(function(field) {
+            let div = document.createElement("div");
+            div.className = "detail";
+
+            let label = document.createElement("strong");
+            label.textContent = field[0] + ":";
+
+            let value = document.createElement("span");
+            value.textContent = field[1] || "-";
+
+            div.appendChild(label);
+            div.appendChild(value);
+
+            details.appendChild(div);
+        });
+    } else {
+        details.textContent = "Application details not found.";
+    }
+</script>
+
+</body>
+</html>

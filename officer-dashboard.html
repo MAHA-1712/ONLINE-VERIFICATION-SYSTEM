@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Officer Dashboard</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f2f5f8;
+        }
+
+        header {
+            background: #10243a;
+            color: white;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h2 {
+            color: #19a7a0;
+        }
+
+        .main {
+            padding: 25px;
+        }
+
+        .card {
+            background: white;
+            padding: 22px;
+            margin: 20px 0;
+            border-radius: 7px;
+            box-shadow: 0 2px 6px #ccc;
+        }
+
+        .card h3 {
+            color: #10243a;
+        }
+
+        .total {
+            width: 180px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            margin-top: 15px;
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #10243a;
+            color: white;
+        }
+
+        button {
+            padding: 9px 13px;
+            border: none;
+            border-radius: 5px;
+            color: white;
+            cursor: pointer;
+            margin: 3px;
+        }
+
+        .view {
+            background: #19a7a0;
+        }
+
+        .pass {
+            background: #23864b;
+        }
+
+        .fail {
+            background: #c0392b;
+        }
+
+        .add {
+            background: #19a7a0;
+            margin-top: 15px;
+        }
+
+        .delete {
+            background: #c0392b;
+        }
+
+        input {
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        .logout {
+            background: #19a7a0;
+        }
+
+        footer {
+            background: #10243a;
+            color: white;
+            text-align: center;
+            padding: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>WEIGHSAFE - Officer Portal</h2>
+
+    <button class="logout"
+        onclick="location.href='index.html'">
+        Logout
+    </button>
+</header>
+
+<div class="main">
+
+    <h2>Officer Dashboard</h2>
+
+    <p>Submitted weighing instrument applications</p>
+
+    <div class="card total">
+        <h3>Total Applications</h3>
+        <h2 id="total">0</h2>
+    </div>
+
+    <div class="card">
+
+        <h3>Application Details</h3>
+
+        <div style="overflow-x:auto;">
+
+            <table id="applicationTable">
+
+                <thead>
+                    <tr>
+                        <th>Application ID</th>
+                        <th>Owner Name</th>
+                        <th>Mobile</th>
+                        <th>Instrument</th>
+                        <th>Serial Number</th>
+                        <th>Address</th>
+                        <th>Preferred Date</th>
+                        <th>Status</th>
+                        <th>Result</th>
+                    </tr>
+                </thead>
+
+                <tbody id="applicationData"></tbody>
+
+            </table>
+
+        </div>
+
+        <p id="emptyMessage" style="display:none;">
+            No applications submitted yet.
+        </p>
+
+    </div>
+
+    <!-- AVAILABLE VERIFICATION SLOTS -->
+
+    <div class="card">
+
+        <h3>Manage Available Verification Slots</h3>
+
+        <label>Select Date:</label>
+        <br>
+
+        <input type="date" id="slotDate">
+
+        <br>
+
+        <label>Select Time:</label>
+        <br>
+
+        <input type="time" id="slotTime">
+
+        <br>
+
+        <button class="add" onclick="addVerificationSlot()">
+            Add Available Slot
+        </button>
+
+        <h3>Slot Requests</h3>
+
+        <div id="officerSlotList"></div>
+
+    </div>
+
+    <!-- DELETE DEMO DATA -->
+
+    <div class="card">
+
+        <h3>Manage Demo Data</h3>
+
+        <p>
+            Delete application and verification slot
+            details when they are no longer needed.
+        </p>
