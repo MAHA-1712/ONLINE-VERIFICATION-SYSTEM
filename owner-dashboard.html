@@ -332,51 +332,29 @@ function displayApplications() {
 function showExpiryReminders() {
 
     let applications = getApplications().filter(function(app) {
-
         return app.ownerEmail &&
             app.ownerEmail.trim().toLowerCase() ===
             currentOwner.trim().toLowerCase();
-
     });
 
-    let reminderBox =
-        document.getElementById("expiryReminder");
-
-    reminderBox.innerHTML = "";
+    let box = document.getElementById("expiryReminder");
+    box.innerHTML = "";
 
     let found = false;
 
-    let passedApplications = 0;
-
-    let dateMissing = false;
-
     let today = new Date();
-
     today.setHours(0, 0, 0, 0);
-
 
     applications.forEach(function(app) {
 
-        if (String(app.status).trim().toLowerCase() !== "pass") {
+        if (String(app.status).trim().toLowerCase() !== "pass" ||
+            !app.expiryDate) {
             return;
         }
 
-        passedApplications++;
+        let expiry = new Date(app.expiryDate + "T00:00:00");
 
-        if (!app.expiryDate) {
-
-            dateMissing = true;
-
-            return;
-
-        }
-
-        let expiry =
-            new Date(app.expiryDate + "T00:00:00");
-
-        if (isNaN(expiry.getTime())) {
-            return;
-        }
+        if (isNaN(expiry.getTime())) return;
 
         let days = Math.ceil(
             (expiry - today) / (1000 * 60 * 60 * 24)
@@ -384,165 +362,158 @@ function showExpiryReminders() {
 
         let message = "";
 
-        if (days < 0) {
-
-            message = "Certificate Expired!";
-
+        if (days > 0 && days <= 7) {
+            message = "Certificate expires in one week!";
         }
-        else if (days === 0) {
-
-            message = "Certificate expires today!";
-
-        }
-        else if (days <= 7) {
-
-            message = "Certificate expires within 1 week!";
-
-        }
-        else if (days <= 30) {
-
-            message = "Certificate expires within 1 month.";
-
+        else if (days > 7 && days <= 30) {
+            message = "Certificate expires in one month!";
         }
 
         if (message !== "") {
 
             let p = document.createElement("p");
 
-            p.textContent = app.id + " - " + message;
+            p.textContent =
+                "Application ID: " + app.id + " - " + message;
 
-            reminderBox.appendChild(p);
-
+            box.appendChild(p);
             found = true;
-
         }
 
     });
 
-
     if (!found) {
-
-        if (passedApplications === 0) {
-
-            reminderBox.textContent =
-                "No approved applications currently.";
-
-        }
-        else if (dateMissing) {
-
-            reminderBox.textContent =
-                "Expiry date not available. Please contact the Officer.";
-
-        }
-        else {
-
-            reminderBox.textContent =
-                "No expiry reminders currently.";
-
-        }
-
+        box.textContent = "No expiry reminders currently.";
     }
-
 }
-
-
-// ==================================
-// GET VERIFICATION SLOTS
-// ==================================
-
 function getSlots() {
-
-    try {
-
-        let slots =
-            JSON.parse(localStorage.getItem("verificationSlots")) || [];
-
-        return Array.isArray(slots) ? slots : [];
-
-    } catch (error) {
-
-        return [];
-
-    }
-
+    return JSON.parse(
+        localStorage.getItem("verificationSlots")
+    ) || [];
 }
-
-
 // ==================================
 // DISPLAY OWNER SLOTS
 // ==================================
-
 function displayOwnerSlots() {
 
     let slots = getSlots();
 
-    let box =
-        document.getElementById("ownerSlotList");
+    let applications = getApplications().filter(function(app) {
+        return app.ownerEmail &&
+            app.ownerEmail.trim().toLowerCase() ===
+            currentOwner.trim().toLowerCase();
+    });
 
+    let box = document.getElementById("ownerSlotList");
     box.innerHTML = "";
 
+    if (applications.length === 0) {
+        box.textContent = "Please submit an application first.";
+        return;
+    }
 
-    slots.forEach(function(slot) {
+    applications.forEach(function(app) {
 
-        if (slot.status !== "Available" &&
-            slot.requestedBy !== currentOwner) {
+        let heading = document.createElement("h4");
+        heading.textContent = "Application ID: " + app.id;
+        box.appendChild(heading);
 
+        let confirmed = slots.find(function(slot) {
+            return String(slot.applicationId) === String(app.id) &&
+                   slot.status === "Confirmed";
+        });
+
+        let requested = slots.find(function(slot) {
+            return String(slot.applicationId) === String(app.id) &&
+                   slot.status === "Requested";
+        });
+
+        if (confirmed) {
+            let p = document.createElement("p");
+            p.textContent = "Confirmed Date: " +
+                confirmed.date + " | " + confirmed.time;
+            box.appendChild(p);
             return;
-
         }
 
-        let div = document.createElement("div");
+        if (requested) {
+            let p = document.createElement("p");
+            p.textContent = "Your request is waiting for Officer confirmation.";
+            box.appendChild(p);
+            return;
+        }
 
-        div.className = "slot-item";
+        let availableSlots = slots.filter(function(slot) {
+            return slot.status === "Available";
+        });
 
-        let p = document.createElement("p");
+        if (availableSlots.length === 0) {
+            let p = document.createElement("p");
+            p.textContent = "No available verification slots.";
+            box.appendChild(p);
+            return;
+        }
 
-        p.textContent =
-            slot.date + " | " + slot.time +
-            " | Status: " + slot.status;
+        availableSlots.forEach(function(slot) {
 
-        div.appendChild(p);
+            let div = document.createElement("div");
+            div.className = "slot-item";
 
-
-        if (slot.status === "Available") {
+            let p = document.createElement("p");
+            p.textContent = slot.date + " | " + slot.time;
+            div.appendChild(p);
 
             let button = document.createElement("button");
-
             button.textContent = "Request Slot";
 
             button.onclick = function() {
 
-                slot.status = "Requested";
+                let latestSlots = getSlots();
 
-                slot.requestedBy = currentOwner;
+                let alreadyUsed = latestSlots.some(function(s) {
+                    return String(s.applicationId) === String(app.id) &&
+                        (s.status === "Requested" ||
+                         s.status === "Confirmed");
+                });
+
+                let selectedSlot = latestSlots.find(function(s) {
+                    return String(s.id) === String(slot.id);
+                });
+
+                if (alreadyUsed) {
+                    alert("This application already has a date request.");
+                    displayOwnerSlots();
+                    return;
+                }
+
+                if (!selectedSlot ||
+                    selectedSlot.status !== "Available") {
+                    alert("This slot is no longer available.");
+                    displayOwnerSlots();
+                    return;
+                }
+
+                selectedSlot.status = "Requested";
+                selectedSlot.requestedBy = currentOwner;
+                selectedSlot.applicationId = app.id;
 
                 localStorage.setItem(
                     "verificationSlots",
-                    JSON.stringify(slots)
+                    JSON.stringify(latestSlots)
                 );
 
                 alert("Slot Request Sent!");
-
                 displayOwnerSlots();
-
             };
 
             div.appendChild(button);
-
-        }
-
-        box.appendChild(div);
+            box.appendChild(div);
+        });
 
     });
-
-
-    if (box.innerHTML === "") {
-
-        box.textContent = "No available slots currently.";
-
-    }
-
 }
+   
+
 
 
 // ==================================
